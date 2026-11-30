@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MiBudget",
   "short_name": "MiBudget",
-  "description": "Libro de gastos personal: ingresos, gastos, dólar e inversiones.",
+  "description": "Libro de gastos personal: ingresos, gastos y dólar.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",

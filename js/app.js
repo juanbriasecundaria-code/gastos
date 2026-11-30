@@ -36,7 +36,7 @@ function resetCollapsedForActiveYear(){
   var yearNum = parseInt(STORE.activeEjercicio, 10);
   var nowYear = new Date().getFullYear();
   var nowMonth = new Date().getMonth();
-  ['ingresos','gastos','dolar','inversion'].forEach(function(sec){
+  ['ingresos','gastos','dolar'].forEach(function(sec){
     MESES.forEach(function(m, idx){
       var shouldCollapse;
       if(yearNum < nowYear) shouldCollapse = true;
@@ -237,8 +237,7 @@ function normalizeExercise(data){
   if(!data.ingresos) data.ingresos = [];
   if(!data.gastos) data.gastos = [];
   if(!data.dolar) data.dolar = [];
-  if(!data.inversion) data.inversion = [];
-  upgradeInvestments(data);
+  if(!data.inversion) data.inversion = []; // movimientos de inversión ya guardados: se conservan aunque la pestaña ya no exista
   if(!data.customCategorias) data.customCategorias = {Fijo:[], Variable:[]};
   if(!data.customCategorias.Fijo) data.customCategorias.Fijo = [];
   if(!data.customCategorias.Variable) data.customCategorias.Variable = [];
@@ -494,7 +493,7 @@ document.getElementById('btnDeleteEjercicio').addEventListener('click', function
   var actual = STORE.activeEjercicio;
   askConfirm({
     title: 'Eliminar el ejercicio ' + actual,
-    paragraphs: ['Se borran todos los ingresos, gastos, compras de dólares e inversiones de ese año. Antes se guarda una copia automática y vas a poder deshacerlo unos segundos.'],
+    paragraphs: ['Se borran todos los ingresos, gastos y compras de dólares de ese año. Antes se guarda una copia automática y vas a poder deshacerlo unos segundos.'],
     stats: [['Registros que se borran', String(exerciseRecords(DATA))]],
     confirmLabel: 'Eliminar ejercicio',
     altLabel: 'Descargar copia y eliminar',
@@ -986,17 +985,16 @@ function fillMonthSelect(sel, withAll){
     sel.appendChild(o);
   });
 }
-["ingMes","gasMes","usdMes","invMes"].forEach(function(id){
+["ingMes","gasMes","usdMes"].forEach(function(id){
   fillMonthSelect(document.getElementById(id), false);
 });
 fillMonthSelect(document.getElementById('filtMes'), true);
 fillMonthSelect(document.getElementById('filtIngMes'), true);
 fillMonthSelect(document.getElementById('filtUsdMes'), true);
-fillMonthSelect(document.getElementById('filtInvMes'), true);
 fillMonthSelect(document.getElementById('hormigaMes'), true);
 fillMonthSelect(document.getElementById('presuChartMes'), false);
 
-['usdCant','usdValor','usdTotal','invValorActual'].forEach(function(id){
+['usdCant','usdValor','usdTotal'].forEach(function(id){
   attachMoneyInput(document.getElementById(id));
 });
 attachMoneyInput(document.getElementById('hormigaUmbral'));
@@ -1171,7 +1169,7 @@ updateDescSuggestSource();
 (function setDefaultMonths(){
   var idx = new Date().getMonth();
   var m = MESES[idx] || "Enero";
-  ["ingMes","gasMes","usdMes","invMes","presuChartMes"].forEach(function(id){
+  ["ingMes","gasMes","usdMes","presuChartMes"].forEach(function(id){
     document.getElementById(id).value = m;
   });
 })();
@@ -1205,11 +1203,7 @@ function computeMonthBase(mes){
   },0);
   var totalUsd = dolarMes.reduce(function(s,x){return s+(+x.total||0);},0);
 
-  var invMes = DATA.inversion.filter(function(x){return x.mes===mes;});
-  var montoInversion = invMes.reduce(function(sum,x){return sum + (x.tipo==='aporte' ? (+x.pesos||0) : x.tipo==='retiro' ? -(+x.pesos||0) : 0);},0);
-  var pctInversion = totalIngresos>0 ? montoInversion/totalIngresos*100 : 0;
-
-  var totalGastado = totalGastos + pesosGastadosUsd + montoInversion;
+  var totalGastado = totalGastos + pesosGastadosUsd;
   var totalRestante = totalIngresos - totalGastado;
 
   return {
@@ -1217,7 +1211,6 @@ function computeMonthBase(mes){
     fijosPorCat:fijosPorCat, variablesPorCat:variablesPorCat,
     totalFijos:totalFijos, totalVariables:totalVariables, totalGastos:totalGastos,
     pesosGastadosUsd:pesosGastadosUsd, totalUsd:totalUsd,
-    pctInversion:pctInversion, montoInversion:montoInversion,
     totalGastado:totalGastado, totalRestante:totalRestante
   };
 }
@@ -1287,7 +1280,7 @@ function computeMonth(mes, idx){
    Solo para el mes en curso del ejercicio del año actual.
    - Fijos, recurrentes, cuotas y gastos con fecha futura: se toman tal como están cargados (ya están "comprometidos").
    - Variables sueltos hasta hoy: se proyectan a ritmo lineal (gastado ÷ días transcurridos × días del mes).
-   - Dólares comprados e inversión: se toman como están.
+   - Dólares comprados: se toman como están.
    Con menos de 3 días transcurridos no se extrapola (hay muy pocos datos). */
 function projectMonth(){
   var now = new Date(), y = now.getFullYear();
@@ -1310,7 +1303,7 @@ function projectMonth(){
   Object.keys(porCat).forEach(function(cat){ catProy[cat] = porCat[cat].fijo + (confiable ? porCat[cat].base*factor : porCat[cat].base); });
   var varProy = varComprometido + (confiable ? varRitmo*factor : varRitmo);
   var gastosProy = fijos + varProy;
-  var totalProy = gastosProy + cm.pesosGastadosUsd + cm.montoInversion;
+  var totalProy = gastosProy + cm.pesosGastadosUsd;
   return {mes:mes, mi:mi, dias:dias, hoy:hoy, confiable:confiable, ingresos:cm.totalIngresos,
           gastosProy:gastosProy, totalProy:totalProy, restanteProy:cm.totalIngresos+cm.arrastre-totalProy,
           real:cm.totalGastos, catProy:catProy};
@@ -1528,11 +1521,6 @@ function renderResumen(){
   var dolarRowVals = months.map(function(m){return m.totalUsd;});
   var dolarTot = dolarRowVals.reduce(function(a,b){return a+b;},0);
   html += '<tr'+delayAttr()+'><td>USD Totales</td>'+dolarRowVals.map(function(v){return '<td class="'+(v===0?'zero':'')+'">'+(v===0?'–':usdNeg(v))+'</td>';}).join('')+'<td class="col-total">'+usdNeg(dolarTot)+'</td></tr>';
-
-  if(DATA.inversion.length){
-    html += grpRowHtml('Inversión', 'inversion', false);
-    html += rowFor('Aportes − retiros (pesos)', function(m){return m.montoInversion;});
-  }
 
   html += grpRowHtml('Resumen', 'resumen', false);
   html += rowFor('Total Gastado', function(m){return m.totalGastado;});
@@ -1771,115 +1759,6 @@ function renderDolar(){
   container.innerHTML = any ? html : '<div class="empty-state">Todavía no registraste compras de dólares.<button type="button" class="btn btn-accent-dolar empty-cta" data-focus="usdCant">Registrar mi primera compra</button></div>';
 }
 
-/* Inversiones: movimientos reales, saldos fechados y monedas independientes. */
-function upgradeInvestments(data){
-  if(!data.invGoals) data.invGoals={};
-  var legacy=data.inversion.filter(function(x){return !x.tipo;});
-  if(!legacy.length) return;
-  data.inversionLegacyBackup=JSON.parse(JSON.stringify(legacy));
-  var fresh=data.inversion.filter(function(x){return !!x.tipo;});
-  MESES.forEach(function(mes,mi){
-    var old=legacy.filter(function(x){return x.mes===mes;}); if(!old.length)return;
-    var last=old[old.length-1], val=null;
-    old.forEach(function(x){if(x.valorActual!==null&&x.valorActual!==undefined&&x.valorActual!=='')val=+x.valorActual;});
-    var income=data.ingresos.filter(function(x){return x.mes===mes;}).reduce(function(sum,x){return sum+(+x.monto||0);},0);
-    var amount=Math.max(0,income*(+last.pct||0)/100);
-    fresh.push({id:last.id||uid('inv'),mes:mes,nombre:'Inversión anterior',moneda:'ARS',tipo:'aporte',monto:amount,pesos:amount,valorActual:val,legacy:true,nota:'Estimado a partir del porcentaje anterior ('+(+last.pct||0)+'%). Revisá el importe real.',autor:last.autor||null});
-    if(+last.pct>=0&&+last.pct<=100)data.invGoals[mes]=+last.pct;
-  });
-  data.inversion=fresh;
-}
-var invLabels={aporte:'Aporte',retiro:'Retiro',valor:'Saldo actualizado',inicial:'Saldo inicial'};
-function invMoney(n,c){return n===null||n===undefined?'—':(c==='USD'?'US$ ':'$ ')+fmtDec.format(n);}
-function invDate(x){
-  if(x.fecha)return x.fecha;
-  var mi=MESES.indexOf(x.mes),year=+STORE.activeEjercicio;
-  return year+'-'+String(mi+1).padStart(2,'0')+'-'+new Date(year,mi+1,0).getDate();
-}
-function invRows(currency,name,month){
-  return DATA.inversion.map(function(x,i){return {x:x,i:i};}).filter(function(r){return (!currency||r.x.moneda===currency)&&(!name||r.x.nombre===name)&&(month===undefined||MESES.indexOf(r.x.mes)<=month);}).sort(function(a,b){return invDate(a.x).localeCompare(invDate(b.x))||a.i-b.i;}).map(function(r){return r.x;});
-}
-function invAccounts(currency,name,month){
-  var groups=new Map();
-  invRows(currency,name,month).forEach(function(x){
-    var key=JSON.stringify([x.nombre,x.moneda]);
-    if(!groups.has(key))groups.set(key,{nombre:x.nombre,moneda:x.moneda,initial:0,aportes:0,retiros:0,base:0,value:null,performance:null,asof:'',pending:false,rows:[]});
-    var a=groups.get(key);a.rows.push(x);
-    if(x.tipo==='inicial'){a.initial+=x.monto;a.base+=x.monto;}
-    if(x.tipo==='aporte'){a.aportes+=x.monto;a.base+=x.monto;a.pending=true;}
-    if(x.tipo==='retiro'){a.retiros+=x.monto;a.base-=x.monto;a.pending=true;}
-    var value=x.tipo==='valor'||x.tipo==='inicial'?x.monto:x.valorActual;
-    if(value!==null&&value!==undefined&&value!==''){
-      a.value=+value;a.asof=invDate(x);a.performance=a.value-a.base;a.pending=false;
-    }
-  });
-  return Array.from(groups.values());
-}
-function invFillNames(id,currency,allLabel){
-  var el=document.getElementById(id),old=el.value;
-  var names=Array.from(new Set(DATA.inversion.filter(function(x){return !currency||x.moneda===currency;}).map(function(x){return x.nombre;}))).sort();
-  el.innerHTML=(allLabel?'<option value="">'+allLabel+'</option>':'')+names.map(function(n){return '<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>';}).join('');
-  if(names.indexOf(old)!==-1)el.value=old;
-}
-function invDefaultDate(){
-  var now=new Date(),yr=String(STORE.activeEjercicio);
-  document.getElementById('invFecha').value=yr+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(Math.min(now.getDate(),new Date(+yr,now.getMonth()+1,0).getDate())).padStart(2,'0');
-}
-function invFormMode(){
-  var type=document.getElementById('invTipo').value,flow=type==='aporte'||type==='retiro',currency=document.getElementById('invMoneda').value;
-  document.getElementById('invMontoLabel').textContent={aporte:'Importe del aporte',retiro:'Importe del retiro',valor:'Saldo total de la inversión',inicial:'Saldo al inicio del año'}[type];
-  document.getElementById('invValorActual').disabled=!flow;
-  document.getElementById('invValorActual').closest('.field').hidden=!flow;
-  document.getElementById('invCashMode').disabled=!flow;
-  document.getElementById('invCashMode').closest('.field').hidden=!flow;
-  document.getElementById('invPesosField').hidden=!(flow&&currency==='USD'&&document.getElementById('invCashMode').value==='auto');
-  document.getElementById('invFormHelp').textContent=type==='inicial'?'Cargá el saldo al 1 de enero. No descuenta dinero del presupuesto y establece la base del resultado anual.':type==='valor'?'Ingresá el saldo completo que muestra tu banco o aplicación, incluyendo tus aportes y rendimientos. No genera un ingreso ni un gasto.':'El saldo posterior es opcional, pero permite calcular el resultado a esta fecha. Registrá todos los movimientos anteriores a ese saldo. Si solo transferís dinero ya contabilizado, elegí «Sin movimiento de pesos».';
-}
-function renderInvGoal(){
-  var mes=document.getElementById('invGoalMes').value;
-  var goal=(DATA.invGoals||{})[mes];
-  document.getElementById('invGoalPct').value=goal===undefined?'':goal;
-  var income=computeMonth(mes).totalIngresos;
-  var actual=DATA.inversion.filter(function(x){return x.mes===mes&&x.tipo==='aporte';}).reduce(function(sum,x){return sum+(x.moneda==='ARS'?x.monto:x.pesos||0);},0);
-  var target=income*(goal||0)/100;
-  document.getElementById('invGoalStatus').textContent=goal===undefined?'Elegí el mes y guardá tu objetivo.':mes+': '+money(actual)+' aportados de '+money(target)+' de meta'+(target>0?' ('+Math.round(actual/target*100)+'%).':'.')+' Se cuentan aportes en pesos y aportes en USD con pesos declarados; no se descuentan retiros.';
-}
-function renderInversion(){
-  var currency=document.getElementById('invCurrency').value,accounts=invAccounts(currency);
-  var base=0,value=0,perf=0,complete=accounts.length>0;
-  accounts.forEach(function(a){base+=a.base;if(a.value===null||a.pending)complete=false;else{value+=a.value;perf+=a.performance;}});
-  var rows=invRows(currency),ap=rows.reduce(function(s,x){return s+(x.tipo==='aporte'?x.monto:0);},0),ret=rows.reduce(function(s,x){return s+(x.tipo==='retiro'?x.monto:0);},0);
-  var cards=[['Capital neto',invMoney(base,currency),'Saldo inicial + aportes − retiros'],['Valor declarado',complete?invMoney(value,currency):'Pendiente','Suma de últimos saldos; pueden tener fechas distintas'],['Resultado del año',complete?invMoney(perf,currency):'Pendiente','Valor declarado − capital neto'],['Aportes / retiros','<span style="font-size:16px">↑ '+invMoney(ap,currency)+'<br>↓ '+invMoney(ret,currency)+'</span>','Movimientos del año seleccionado']];
-  document.getElementById('invKpiRow').innerHTML=cards.map(function(c){return '<div class="kpi"><div class="kpi-label">'+c[0]+'</div><div class="kpi-value" style="font-size:22px">'+c[1]+'</div><div class="kpi-sub">'+c[2]+'</div></div>';}).join('');
-  document.getElementById('invAccounts').innerHTML=accounts.map(function(a){var name=escapeHtml(a.nombre);return '<article class="inv-account"><h3>'+name+'</h3><strong>'+invMoney(a.value,a.moneda)+'</strong><p class="inv-help">'+(a.asof?'Saldo declarado al '+a.asof:'Sin saldo declarado')+'<br>Capital neto: '+invMoney(a.base,a.moneda)+'<br>'+(a.pending||a.value===null?'<span class="inv-warn">Actualizá el saldo para calcular el resultado.</span>':'Resultado: '+invMoney(a.performance,a.moneda))+'</p><div class="inv-actions">'+['aporte','retiro','valor'].map(function(t){return '<button type="button" class="btn" data-inv-action="'+t+'" data-name="'+name+'" data-currency="'+escapeHtml(a.moneda)+'">'+{aporte:'Aportar',retiro:'Retirar',valor:'Actualizar saldo'}[t]+'</button>';}).join('')+'</div></article>';}).join('')||'<p class="inv-help">Todavía no registraste inversiones en esta moneda. Cargá tu primer aporte o un saldo inicial.</p>';
-  invFillNames('invNames',null,null);invFillNames('filtInvName',currency,'Todas las inversiones');
-  var mes=document.getElementById('filtInvMes').value,name=document.getElementById('filtInvName').value;
-  var filtered=rows.filter(function(x){return (!mes||x.mes===mes)&&(!name||x.nombre===name);}).reverse();
-  document.getElementById('listInversion').innerHTML=filtered.length?'<div class="inv-history"><table><thead><tr><th>Fecha</th><th>Inversión</th><th>Movimiento</th><th>Importe</th><th>Detalle</th><th>Acciones</th></tr></thead><tbody>'+filtered.map(function(x){return '<tr><td>'+invDate(x)+'</td><td>'+escapeHtml(x.nombre)+'</td><td>'+invLabels[x.tipo]+'</td><td>'+invMoney(x.monto,x.moneda)+'</td><td>'+escapeHtml(x.nota||'')+(x.valorActual!==null&&x.valorActual!==undefined?'<br>Saldo posterior: '+invMoney(x.valorActual,x.moneda):'')+(x.pesos>0?'<br>Movimiento de pesos: '+money(x.pesos):'')+'</td><td><button type="button" class="entry-edit" data-kind="inversion" data-id="'+escapeHtml(x.id)+'" aria-label="Editar movimiento">'+ICON_EDIT+'</button><button type="button" class="entry-del" data-kind="inversion" data-id="'+escapeHtml(x.id)+'" aria-label="Eliminar movimiento">'+ICON_DEL+'</button></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty-state">No hay movimientos con estos filtros.</div>';
-  document.getElementById('invLegacyNotice').textContent=DATA.inversion.some(function(x){return x.legacy;})?'Los registros anteriores se convirtieron en importes fijos estimados. Revisá «Inversión anterior»: se conservó el último porcentaje de cada mes y el último saldo declarado. Los originales están preservados en la copia de datos.':'';
-  var year=String(STORE.activeEjercicio),date=document.getElementById('invFecha');date.min=year+'-01-01';date.max=year+'-12-31';
-  if(!date.value||date.value.slice(0,4)!==year){invDefaultDate();}
-  renderInvGoal();invFormMode();
-}
-function renderInvestmentChart(){
-  var currency=document.getElementById('invChartCurrency').value;
-  invFillNames('invChartName',currency,'Todas las inversiones');
-  var name=document.getElementById('invChartName').value,rows=invRows(currency,name),el=document.getElementById('chartInversion');
-  if(!rows.length){el.innerHTML='<div class="empty-state compact">Registrá aportes y saldos para ver su evolución.<button type="button" class="empty-link" data-goto-tab="inversion">Ir a Inversión</button></div>';return;}
-  var end=Math.max.apply(null,rows.map(function(x){return MESES.indexOf(x.mes);}));
-  var points=MESES.slice(0,end+1).map(function(m,i){var aa=invAccounts(currency,name,i),base=0,value=0,valid=aa.length>0;aa.forEach(function(a){base+=a.base;if(a.value===null||a.pending)valid=false;else value+=a.value;});return {mes:m,base:aa.length?base:null,value:valid?value:null};});
-  var nums=[0];points.forEach(function(p){if(p.base!==null)nums.push(p.base);if(p.value!==null)nums.push(p.value);});
-  var min=Math.min.apply(null,nums),max=Math.max.apply(null,nums);if(max===min)max=min+1;var span=max-min;max+=span*.12;min-=span*.08;
-  var W=900,H=290,L=100,R=28,T=20,B=45,iw=W-L-R,ih=H-T-B;
-  function xx(i){return L+i*iw/11;}function yy(v){return T+(max-v)/(max-min)*ih;}
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Capital neto y valor declarado de las inversiones por mes">';
-  for(var j=0;j<5;j++){var v=min+(max-min)*j/4,y=yy(v);svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+CHART_COLORS.grid+'"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" fill="'+CHART_COLORS.textDim+'" font-size="11">'+fmt.format(v)+'</text>';}
-  MESES.forEach(function(m,i){svg+='<text x="'+xx(i)+'" y="'+(H-14)+'" text-anchor="middle" fill="'+CHART_COLORS.textDim+'" font-size="11">'+m.slice(0,3)+'</text>';});
-  [{key:'base',color:CHART_COLORS.inversion,label:'Capital neto'},{key:'value',color:CHART_COLORS.ingreso,label:'Valor declarado'}].forEach(function(series){var path='',prev=false;points.forEach(function(p,i){var v=p[series.key];if(v===null){prev=false;return;}path+=(prev?' L ':' M ')+xx(i)+' '+yy(v);prev=true;});svg+='<path d="'+path+'" fill="none" stroke="'+series.color+'" stroke-width="2.5"/>';points.forEach(function(p,i){if(p[series.key]===null)return;var tip=p.mes+' · '+series.label+': '+invMoney(p[series.key],currency);svg+='<circle cx="'+xx(i)+'" cy="'+yy(p[series.key])+'" r="4" fill="'+series.color+'" data-tip="'+escapeHtml(tip)+'"><title>'+escapeHtml(tip)+'</title></circle>';});});
-  svg+='</svg>';
-  el.innerHTML='<div class="inv-legend"><span style="color:var(--inversion)">● Capital neto (inicial + aportes − retiros)</span><span style="color:var(--ingreso)">● Valor declarado</span></div><div class="inv-chart-wrap">'+svg+'</div><p class="inv-help">'+currency+' · Año '+escapeHtml(String(STORE.activeEjercicio))+'. Cada punto refleja los registros hasta fin de mes. Se conserva el último saldo declarado si no hubo nuevos movimientos; no implica que el valor de mercado siga igual. Si hubo aportes o retiros sin un nuevo saldo, la línea se interrumpe. La distancia entre líneas representa el resultado según los saldos declarados.</p><details class="inv-chart-table"><summary>Ver datos del gráfico</summary><div class="inv-history"><table><thead><tr><th>Mes</th><th>Capital neto</th><th>Valor declarado</th><th>Resultado</th></tr></thead><tbody>'+points.map(function(p){return '<tr><td>'+p.mes+'</td><td>'+invMoney(p.base,currency)+'</td><td>'+invMoney(p.value,currency)+'</td><td>'+invMoney(p.value===null?null:p.value-p.base,currency)+'</td></tr>';}).join('')+'</tbody></table></div></details>';
-}
-
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -1887,12 +1766,11 @@ function escapeHtml(s){
 }
 
 /* ===================== EDICIÓN DE ENTRADAS ===================== */
-var editingId = { ingresos:null, gastos:null, dolar:null, inversion:null };
+var editingId = { ingresos:null, gastos:null, dolar:null };
 var SECTION_FORM = {
   ingresos:{formId:'formIngreso', titleId:'ingFormTitle', submitId:'ingSubmitBtn', cancelId:'ingCancelEdit', mesId:'ingMes', addTitle:'Agregar ingreso', editTitle:'Editar ingreso', addBtn:'Agregar', editBtn:'Guardar cambios'},
   gastos:{formId:'formGasto', titleId:'gasFormTitle', submitId:'gasSubmitBtn', cancelId:'gasCancelEdit', mesId:'gasMes', addTitle:'Agregar gasto', editTitle:'Editar gasto', addBtn:'Agregar', editBtn:'Guardar cambios'},
-  dolar:{formId:'formDolar', titleId:'usdFormTitle', submitId:'usdSubmitBtn', cancelId:'usdCancelEdit', mesId:'usdMes', addTitle:'Registrar compra', editTitle:'Editar compra', addBtn:'Agregar', editBtn:'Guardar cambios'},
-  inversion:{formId:'formInversion', titleId:'invFormTitle', submitId:'invSubmitBtn', cancelId:'invCancelEdit', mesId:'invMes', addTitle:'Registrar movimiento', editTitle:'Editar movimiento', addBtn:'Agregar', editBtn:'Guardar cambios'}
+  dolar:{formId:'formDolar', titleId:'usdFormTitle', submitId:'usdSubmitBtn', cancelId:'usdCancelEdit', mesId:'usdMes', addTitle:'Registrar compra', editTitle:'Editar compra', addBtn:'Agregar', editBtn:'Guardar cambios'}
 };
 
 function setFormEditMode(kind, isEditing){
@@ -1941,7 +1819,6 @@ function resetFormDefaults(kind){
     var gm = document.getElementById('gasMore');
     if(gm) gm.open = false; // vuelve al paso 1 del wizard mobile
   }
-  if(kind==='inversion'){ invDefaultDate(); invFormMode(); }
   if(kind==='ingresos'){
     hideMoneyPreview('ingMontoPreview');
     var iro = document.getElementById('ingRepeatOptions');
@@ -1987,18 +1864,6 @@ function populateFormForEdit(kind, item){
     setMoneyInputValue(document.getElementById('usdCant'), item.cant);
     setMoneyInputValue(document.getElementById('usdValor'), item.valor);
     setMoneyInputValue(document.getElementById('usdTotal'), item.total);
-  } else if(kind==='inversion'){
-    document.getElementById('invMes').value = item.mes;
-    document.getElementById('invName').value = item.nombre;
-    document.getElementById('invMoneda').value = item.moneda;
-    document.getElementById('invTipo').value = item.tipo;
-    document.getElementById('invFecha').value = invDate(item);
-    setMoneyInputValue(document.getElementById('invMonto'), item.monto);
-    setMoneyInputValue(document.getElementById('invValorActual'), item.valorActual);
-    document.getElementById('invCashMode').value = item.pesos>0 ? 'auto' : 'none';
-    setMoneyInputValue(document.getElementById('invPesos'), item.pesos);
-    document.getElementById('invNota').value = item.nota||'';
-    invFormMode();
   }
 }
 
@@ -2021,7 +1886,6 @@ Object.keys(SECTION_FORM).forEach(function(kind){
 document.getElementById('view-ingresos').addEventListener('click', onDelClick);
 document.getElementById('view-gastos').addEventListener('click', onDelClick);
 document.getElementById('view-dolar').addEventListener('click', onDelClick);
-document.getElementById('view-inversion').addEventListener('click', onDelClick);
 async function onDelClick(e){
   var toggleHead = e.target.closest('.month-group-head');
   if(toggleHead){
@@ -2748,56 +2612,6 @@ document.getElementById('formDolar').addEventListener('submit', function(e){
   document.getElementById('usdTotal').value='';
 });
 
-function invNumber(id,optional){
-  var raw=document.getElementById(id).value.trim();if(!raw&&optional)return null;
-  if(!/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?$/.test(raw))return NaN;
-  return Number(raw.replace(/\./g,'').replace(',','.'));
-}
-document.getElementById('formInversion').addEventListener('submit',function(e){
-  e.preventDefault();if(esSoloLectura()){toast('Estás en modo solo lectura.');return;}
-  var nombre=document.getElementById('invName').value.trim(),moneda=document.getElementById('invMoneda').value,tipo=document.getElementById('invTipo').value,fecha=document.getElementById('invFecha').value;
-  var monto=invNumber('invMonto'),valor=invNumber('invValorActual',true),flow=tipo==='aporte'||tipo==='retiro';
-  if(!nombre||!fecha||fecha.slice(0,4)!==String(STORE.activeEjercicio)||!Number.isFinite(monto)||monto<0||(flow&&monto===0)){toast('Revisá nombre, fecha e importe. Usá coma para los decimales.');return;}
-  if(flow&&valor!==null&&(!Number.isFinite(valor)||valor<0)){toast('El saldo debe ser un número igual o mayor a cero.');return;}
-  if(tipo==='inicial'&&fecha!==String(STORE.activeEjercicio)+'-01-01'){toast('El saldo inicial corresponde al 1 de enero del año seleccionado.');return;}
-  if(tipo==='inicial'&&DATA.inversion.some(function(x){return x.id!==editingId.inversion&&x.nombre===nombre&&x.moneda===moneda&&x.tipo==='inicial';})){toast('Esta inversión ya tiene saldo inicial. Editá el registro existente.');return;}
-  var pesos=0;
-  if(flow&&document.getElementById('invCashMode').value==='auto'){
-    pesos=moneda==='ARS'?monto:invNumber('invPesos');
-    if(!Number.isFinite(pesos)||pesos<=0){toast('Indicá los pesos pagados o recibidos, o elegí «Sin movimiento de pesos».');return;}
-  }
-  var item={id:editingId.inversion||uid('inv'),mes:MESES[Number(fecha.slice(5,7))-1],fecha:fecha,nombre:nombre,moneda:moneda,tipo:tipo,monto:monto,pesos:pesos,valorActual:flow?valor:null,nota:document.getElementById('invNota').value.trim(),autor:currentAutor()};
-  if(editingId.inversion){var idx=DATA.inversion.findIndex(function(x){return x.id===editingId.inversion;});if(idx===-1){toast('El movimiento ya no existe.');return;}DATA.inversion[idx]=item;}
-  else DATA.inversion.push(item);
-  editingId.inversion=null;setFormEditMode('inversion',false);saveData();
-  document.getElementById('formInversion').reset();document.getElementById('invName').value=nombre;document.getElementById('invMoneda').value=moneda;document.getElementById('invCurrency').value=moneda;
-  invDefaultDate();renderAll();toast('Movimiento guardado');
-});
-['invTipo','invMoneda','invCashMode'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){
-  if(id==='invMoneda')document.getElementById('invCashMode').value=document.getElementById(id).value==='USD'?'none':'auto';
-  if(id==='invTipo'&&document.getElementById(id).value==='inicial')document.getElementById('invFecha').value=STORE.activeEjercicio+'-01-01';
-  invFormMode();
-});});
-['invCurrency','filtInvName'].forEach(function(id){document.getElementById(id).addEventListener('change',renderInversion);});
-['invChartCurrency','invChartName'].forEach(function(id){document.getElementById(id).addEventListener('change',renderInvestmentChart);});
-document.getElementById('invAccounts').addEventListener('click',function(e){var b=e.target.closest('[data-inv-action]');if(!b)return;
-  if(esSoloLectura()){toast('Estás en modo solo lectura.');return;}
-  editingId.inversion=null;setFormEditMode('inversion',false);document.getElementById('formInversion').reset();
-  document.getElementById('invName').value=b.dataset.name;document.getElementById('invMoneda').value=b.dataset.currency;document.getElementById('invTipo').value=b.dataset.invAction;document.getElementById('invCashMode').value=b.dataset.currency==='USD'?'none':'auto';invDefaultDate();invFormMode();document.getElementById('formInversion').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('invMonto').focus();
-});
-document.getElementById('invGoalMes').innerHTML=MESES.map(function(m){return '<option>'+m+'</option>';}).join('');
-document.getElementById('invGoalMes').value=MESES[new Date().getMonth()];
-document.getElementById('invGoalMes').addEventListener('change',renderInvGoal);
-document.getElementById('invGoalForm').addEventListener('submit',function(e){e.preventDefault();if(esSoloLectura()){toast('Estás en modo solo lectura.');return;}var raw=document.getElementById('invGoalPct').value,pct=Number(raw);if(raw===''||!Number.isFinite(pct)||pct<0||pct>100)return;DATA.invGoals[document.getElementById('invGoalMes').value]=pct;saveData();renderInvGoal();toast('Meta guardada');});
-document.getElementById('invExport').addEventListener('click',function(){
-  var mes=document.getElementById('filtInvMes').value,nombre=document.getElementById('filtInvName').value;
-  var records=invRows(document.getElementById('invCurrency').value,nombre).filter(function(x){return !mes||x.mes===mes;});
-  if(!records.length){toast('No hay movimientos para exportar.');return;}
-  var rows=[['Fecha','Inversión','Moneda','Movimiento','Importe','Saldo posterior','Pesos pagados/recibidos','Nota']].concat(records.map(function(x){return [invDate(x),x.nombre,x.moneda,invLabels[x.tipo],x.monto,x.valorActual==null?'':x.valorActual,x.pesos||0,x.nota||''];}));
-  var csv=rows.map(function(row){return row.map(function(v){var s=typeof v==='number'?String(v).replace('.',','):String(v);if(/^[=+@-]/.test(s)&&typeof v==='string')s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
-  var url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='inversiones-'+STORE.activeEjercicio+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
-});
-invDefaultDate();
 
 /* filters for gastos */
 ['filtMes','filtTipo','filtBusqueda'].forEach(function(id){
@@ -2808,7 +2622,6 @@ invDefaultDate();
   document.getElementById(id).addEventListener('change', renderIngresos);
 });
 document.getElementById('filtUsdMes').addEventListener('change', renderDolar);
-document.getElementById('filtInvMes').addEventListener('change', renderInversion);
 document.getElementById('toggleUsdEquiv').addEventListener('change', renderGraficos);
 document.getElementById('toggleUsdFijoVar').addEventListener('change', renderGraficos);
 document.getElementById('fijoVarChartMode').addEventListener('change', renderGraficos);
@@ -2856,7 +2669,6 @@ function exportResumenCSV(){
   addRow('Gastos Totales', function(m){return m.totalGastos;});
   addRow('$ Gastados (pesos)', function(m){return m.pesosGastadosUsd;});
   addRow('USD Totales', function(m){return m.totalUsd;});
-  if(DATA.inversion.length){ addRow('Aportes − retiros (pesos)', function(m){return m.montoInversion;}); }
   addRow('Total Gastado', function(m){return m.totalGastado;});
   addRow('Total Restante', function(m){return m.totalRestante;});
 
@@ -3876,7 +3688,7 @@ updateSnapshotButton();
 /* ===================== CHARTS ===================== */
 var CHART_COLORS = {
   ingreso:'#4FD1A5', fijo:'#F0B43A', variable:'#B47EF5', dolar:'#5B9FED',
-  inversion:'#F2679A', neg:'#F2696B', warn:'#FF8B5E', grid:'#2C333C', textDim:'#8B98A5', textFaint:'#5B6874'
+  neg:'#F2696B', warn:'#FF8B5E', grid:'#2C333C', textDim:'#8B98A5', textFaint:'#5B6874'
 };
 var DONUT_PALETTE = ['#F0B43A','#B47EF5','#5B9FED','#4FD1A5','#F2679A','#FF8B5E','#8B98A5'];
 cargarUsdOficialCache();
@@ -4521,7 +4333,6 @@ function refreshChartThemeColors(){
   CHART_COLORS.fijo = v('--fijo', CHART_COLORS.fijo);
   CHART_COLORS.variable = v('--variable', CHART_COLORS.variable);
   CHART_COLORS.dolar = v('--dolar', CHART_COLORS.dolar);
-  CHART_COLORS.inversion = v('--inversion', CHART_COLORS.inversion);
   CHART_COLORS.neg = v('--neg', CHART_COLORS.neg);
   CHART_COLORS.warn = v('--warn', CHART_COLORS.warn);
   CHART_COLORS.grid = v('--line', CHART_COLORS.grid);
@@ -4587,7 +4398,7 @@ function renderComparacionInteranual(){
   yearSel.addEventListener('change', renderComparacionInteranual);
   metricSel.addEventListener('change', renderComparacionInteranual);
 })();
-/* ===== Metas de ahorro por objetivo (independiente de la meta de tasa % de inversión) ===== */
+/* ===== Metas de ahorro por objetivo (independiente de la meta de tasa de ahorro) ===== */
 function getMetas(){ if(!Array.isArray(STORE.metas)) STORE.metas = []; return STORE.metas; }
 function metaAportado(m){ return (m.aportes||[]).reduce(function(s,a){ return s+(+a.monto||0); },0); }
 function moneyMeta(v, moneda){ return moneda==='USD' ? usd(v) : money(v); }
@@ -4795,7 +4606,6 @@ function openAporteForm(){
 
 function renderGraficos(){
   refreshChartThemeColors();
-  renderInvestmentChart();
   try{ renderComparacionInteranual(); }catch(_e){}
   try{ renderMetas(); }catch(_e){}
   var months = MESES.map(computeMonth);
@@ -5080,7 +4890,6 @@ function renderAll(){
   renderArrastreCfg();
   renderGastos();
   renderDolar();
-  renderInversion();
   renderSidebarSummary();
   try{ renderRecoBanner(); }catch(_e){}
   try{ if(window.__alertas) window.__alertas.revisar(); }catch(_e){}
@@ -5119,9 +4928,6 @@ function buildSearchIndex(){
       amountText:usd(x.total),
       searchText:normalizeSearchText(x.mes+' dolar usd compra '+subtxt+' '+x.total)});
   });
-  DATA.inversion.forEach(function(x){
-    idx.push({kind:'inversion',id:x.id,mes:x.mes,title:x.nombre,sub:invLabels[x.tipo]+' · '+invDate(x),amountText:invMoney(x.monto,x.moneda),searchText:normalizeSearchText(x.mes+' inversion '+x.nombre+' '+x.tipo+' '+x.moneda+' '+(x.nota||''))});
-  });
   return idx;
 }
 
@@ -5141,7 +4947,7 @@ function renderSearchResults(){
   searchCurrentResults = results;
   searchActiveIndex = results.length ? 0 : -1;
   if(!q.trim()){
-    searchResultsEl.innerHTML = '<div class="search-empty">Empezá a escribir para buscar en ingresos, gastos, dólar e inversión.</div>';
+    searchResultsEl.innerHTML = '<div class="search-empty">Empezá a escribir para buscar en ingresos, gastos y dólar.</div>';
     return;
   }
   if(!results.length){
@@ -5540,7 +5346,7 @@ document.getElementById('listGastos').addEventListener('click',function(e){
     },
     {
       title:'Las vistas',
-      text:'Resumen, Gráficos, Ingresos, Gastos, Presupuestos, Dólar e Inversión — cada una lleva su propio registro del ejercicio activo.',
+      text:'Resumen, Gráficos, Ingresos, Gastos, Presupuestos y Dólar — cada una lleva su propio registro del ejercicio activo.',
       needsSidebar:false,
       beforeShow:goToResumen,
       target:function(){ return mob() ? document.querySelector('.bottom-nav') : document.querySelector('.sidebar nav'); }

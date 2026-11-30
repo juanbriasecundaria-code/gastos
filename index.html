@@ -68,7 +68,6 @@
       <button class="nav-btn" data-tab="gastos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span class="ind"></span>Gastos</button>
       <button class="nav-btn" data-tab="presupuestos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="ind"></span>Presupuestos</button>
       <button class="nav-btn" data-tab="dolar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="ind"></span>Compra Dólar</button>
-      <button class="nav-btn" data-tab="inversion"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span class="ind"></span>Inversión</button>
     </nav>
     <div class="nav-section-label" style="margin-top:20px;">Este mes</div>
     <div class="side-summary" id="sideSummary"></div>
@@ -120,7 +119,6 @@
     <button class="nav-btn" data-tab="presupuestos" aria-label="Presupuestos"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="bn-label">Presupuestos</span></button>
     <button class="nav-btn" data-tab="graficos" aria-label="Gráficos"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span><span class="bn-label">Gráficos</span></button>
     <button class="nav-btn" data-tab="dolar" aria-label="Dólar"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="bn-label">Dólar</span></button>
-    <button class="nav-btn" data-tab="inversion" aria-label="Inversión"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="bn-label">Inversión</span></button>
       <button class="nav-btn nav-more" id="btnNavMore" type="button" aria-label="Más secciones" aria-expanded="false"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></span><span class="bn-label">Más</span></button>
   </nav>
   <div class="more-backdrop" id="moreBackdrop"></div>
@@ -242,7 +240,7 @@
           <div class="chart-card-body"><div id="hormigaContent"></div></div>
         </div>
       
-        <h2 class="chart-section">Ahorro e inversión</h2>
+        <h2 class="chart-section">Ahorro</h2>
         <div class="chart-card chart-card-wide" id="chartCardPresupuesto">
           <div class="chart-card-head" data-chart-toggle>
             <h3><span class="grp-chevron"><svg class="icon chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>Presupuesto vs. Real por categoría</h3>
@@ -274,11 +272,6 @@
           </div>
           <div class="chart-card-body"><div id="chartAhorro"></div></div>
         </div>
-        <div class="chart-card collapsed chart-card-wide" id="chartCardInversion">
-          <div class="chart-card-head" data-chart-toggle><h3><span class="grp-chevron is-collapsed"><svg class="icon chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>Evolución de las inversiones</h3><div class="chart-toggle-group" onclick="event.stopPropagation()"><select id="invChartCurrency" aria-label="Moneda del gráfico"><option value="ARS">Pesos (ARS)</option><option value="USD">Dólares (USD)</option></select><select id="invChartName" aria-label="Inversión del gráfico"><option value="">Todas las inversiones</option></select></div></div>
-          <div class="chart-card-body"><div id="chartInversion"></div></div>
-        </div>
-
         <h2 class="chart-section">Dólar</h2>
         <div class="chart-card collapsed" id="chartCardDolarRef">
           <div class="chart-card-head" data-chart-toggle><h3><span class="grp-chevron is-collapsed"><svg class="icon chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>Evolución del dólar (referencia)</h3></div>
@@ -555,37 +548,6 @@
       <div id="listDolar"></div>
     </section>
 
-    <!-- INVERSION -->
-    <section class="view" id="view-inversion">
-      <div class="view-header"><div><h1 class="view-title">Inversiones</h1><p class="view-desc">Tus aportes, retiros y resultados, en un solo lugar.</p></div></div>
-      <div class="filters-row"><label for="invCurrency">Moneda</label><select id="invCurrency"><option value="ARS">Pesos (ARS)</option><option value="USD">Dólares (USD)</option></select></div>
-      <div class="kpi-row" id="invKpiRow"></div>
-      <div id="invAccounts" class="inv-accounts"></div>
-      <div class="form-card">
-        <h3 id="invFormTitle">Registrar movimiento</h3>
-        <form id="formInversion" class="form-grid">
-          <div class="field"><label for="invName">Inversión / cuenta</label><input id="invName" name="nombre" list="invNames" placeholder="Ej.: Fondo de emergencia · mi banco" maxlength="100" required><datalist id="invNames"></datalist></div>
-          <div class="field"><label for="invMoneda">Moneda de la inversión</label><select id="invMoneda" name="moneda"><option value="ARS">Pesos (ARS)</option><option value="USD">Dólares (USD)</option></select></div>
-          <div class="field"><label for="invTipo">Movimiento</label><select id="invTipo" name="tipo"><option value="aporte">Aporte</option><option value="retiro">Retiro</option><option value="valor">Actualizar saldo total</option><option value="inicial">Saldo inicial del año</option></select></div>
-          <div class="field"><label for="invFecha">Fecha</label><input type="date" id="invFecha" name="fecha" required><select name="mes" id="invMes" hidden aria-hidden="true"></select></div>
-          <div class="field"><label for="invMonto" id="invMontoLabel">Importe del aporte</label><input type="text" inputmode="decimal" name="monto" id="invMonto" placeholder="0,00" required></div>
-          <div class="field"><label for="invValorActual">Saldo total después del movimiento (opcional)</label><input type="text" inputmode="decimal" name="valorActual" id="invValorActual" placeholder="Lo que muestra tu banco o aplicación"></div>
-          <div class="field"><label for="invCashMode">Efecto en el dinero disponible</label><select id="invCashMode" name="cashMode"><option value="auto">Descontar / reintegrar pesos</option><option value="none">Sin movimiento de pesos</option></select></div>
-          <div class="field" id="invPesosField"><label for="invPesos">Pesos efectivamente pagados / recibidos</label><input id="invPesos" name="pesos" inputmode="decimal" placeholder="Solo si hubo un movimiento de pesos"></div>
-          <div class="field"><label for="invNota">Nota (opcional)</label><input id="invNota" name="nota" maxlength="200" placeholder="Detalle que quieras recordar"></div>
-          <div class="inv-help" id="invFormHelp"></div>
-          <button type="submit" class="btn btn-accent-ingreso" id="invSubmitBtn">Agregar</button><button type="button" class="btn btn-cancel-edit" id="invCancelEdit" style="display:none;">Cancelar</button>
-        </form>
-      </div>
-      <details class="form-card"><summary>Meta mensual y ayuda</summary>
-        <p class="inv-help">La meta es un porcentaje de tus ingresos. Los aportes reales se cargan arriba y nunca se modifican al cambiar tus ingresos.</p>
-        <form id="invGoalForm" class="form-grid"><div class="field"><label for="invGoalMes">Mes</label><select id="invGoalMes"></select></div><div class="field"><label for="invGoalPct">Meta de inversión (%)</label><input id="invGoalPct" type="number" min="0" max="100" step="0.1" placeholder="Ej.: 10" required></div><button class="btn" type="submit">Guardar meta</button></form><p id="invGoalStatus" class="inv-help"></p>
-        <p class="inv-help">Cada año tiene su propio registro. Si ya tenías inversiones, cargá una vez su saldo inicial al 1 de enero; será la base para medir el resultado de este año. Los rendimientos distribuidos que sacás de la inversión se registran como retiros. Los reinvertidos quedan incluidos en el saldo total.</p>
-        <p class="inv-help">Si ya registraste la compra de dólares en «Dólar», usá «Sin movimiento de pesos» al invertirlos para evitar descontar el mismo dinero dos veces. Los valores se actualizan manualmente; no hay conexión con bancos ni cotizaciones automáticas.</p>
-      </details>
-      <div class="filters-row"><select id="filtInvMes"><option value="">Todos los meses</option></select><select id="filtInvName"><option value="">Todas las inversiones</option></select><button class="btn" id="invExport" type="button">Exportar movimientos CSV</button></div>
-      <div id="invLegacyNotice" class="inv-help"></div><div id="listInversion"></div>
-    </section>
   </main>
 </div>
 <button type="button" class="qa-fab" id="qaFab" aria-label="Carga rápida de gasto" title="Gasto rápido">+</button>

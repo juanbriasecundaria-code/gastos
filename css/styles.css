@@ -11,7 +11,6 @@
   --fijo:#F0B43A;
   --variable:#B47EF5;
   --dolar:#5B9FED;
-  --inversion:#F2679A;
   --neg:#F2696B;
   --warn:#FF8B5E;
   --ingreso-ink:#4FD1A5;
@@ -40,7 +39,6 @@ html.theme-light{
   --fijo:#A9720A;
   --variable:#7C3AED;
   --dolar:#1E63C7;
-  --inversion:#C23D6B;
   --neg:#D93A3D;
   --shadow-card:0 1px 2px rgba(20,30,45,.06), 0 10px 22px -14px rgba(20,30,45,.16);
   --shadow-pop:0 20px 50px rgba(20,30,45,.18);
@@ -99,7 +97,7 @@ a{color:inherit;}
   .sidebar.mobile-open{transform:translateX(0);}
   .sidebar .brand{display:flex;}
   /* En mobile la barra inferior sólo trae las 4 vistas más usadas
-     (Resumen, Ingresos, Gastos, Gráficos); Dólar, Inversión y el
+     (Resumen, Ingresos, Gastos, Gráficos); Dólar y el
      buscador viven acá, en el cajón lateral, para no amontonar
      iconos abajo. */
   .sidebar .search-trigger{display:flex;}
@@ -476,7 +474,6 @@ nav{display:flex;flex-direction:column;gap:1px;}
 .nav-btn[data-tab="gastos"]{--accent:var(--fijo);}
 .nav-btn[data-tab="dolar"]{--accent:var(--dolar);}
 .nav-btn[data-tab="graficos"]{--accent:var(--dolar);}
-.nav-btn[data-tab="inversion"]{--accent:var(--inversion);}
 
 .side-footer{margin-top:24px;display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--line-soft);}
 .side-summary{
@@ -786,7 +783,6 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:760px;}
 .pivot .grp-fijo td:first-child::before{background:var(--fijo);}
 .pivot .grp-variable td:first-child::before{background:var(--variable);}
 .pivot .grp-dolar td:first-child::before{background:var(--dolar);}
-.pivot .grp-inversion td:first-child::before{background:var(--inversion);}
 .pivot .grp-resumen td:first-child::before{background:var(--text-faint);}
 
 .pivot .cat-row td:first-child{
@@ -1147,11 +1143,7 @@ html.theme-light .confirm-box--severe .confirm-ico{color:#fff;}
   *{animation:none !important;transition:none !important;}
 }
 
-#formInversion{grid-template-columns:repeat(3,minmax(0,1fr))}#formInversion .field{min-width:0}#formInversion input,#formInversion select{width:100%;min-width:0}#view-inversion .kpi-value{overflow-wrap:anywhere}#view-inversion .inv-history .entry-edit,#view-inversion .inv-history .entry-del{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0}#view-inversion .inv-history td:last-child{white-space:nowrap}@media(max-width:1100px){#formInversion{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){#formInversion{grid-template-columns:1fr}.inv-accounts{grid-template-columns:minmax(0,1fr)}}
 .field[hidden]{display:none!important}
-.inv-accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:22px}
-.inv-account{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--surface);min-width:0}
-.inv-account h3{font-size:15px;margin:0 0 12px;overflow-wrap:anywhere}.inv-account strong{font-family:var(--font-mono);font-size:22px}.inv-help{font-size:13px;color:var(--text-dim);line-height:1.7;margin:10px 0;overflow-wrap:anywhere}.form-grid>.inv-help{grid-column:1/-1}.inv-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.inv-actions button{font-size:13px;padding:7px 10px}.inv-history{overflow-x:auto}.inv-history table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}.inv-history th,.inv-history td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line-soft)}.inv-history th{color:var(--text-dim)}.inv-history td:nth-child(4){white-space:nowrap}.inv-warn{color:var(--fijo)}.inv-chart-wrap svg{width:100%;height:auto;min-width:560px}.inv-chart-wrap{overflow-x:auto}.inv-legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin:12px 0}.inv-chart-table summary{cursor:pointer;font-size:13px;color:var(--text-dim)}
 
 
 /* ===== Revisión UI/UX ===== */
@@ -1303,7 +1295,7 @@ details.data-menu[open] .data-summary .chev{transform:rotate(180deg);}
 .liq-empty{font-size:13px;color:var(--text-faint);padding:6px 0;}
 .liq-note{font-size:12px;color:var(--text-faint);margin:8px 0 0;line-height:1.45;}
 
-/* Metas de ahorro por objetivo (Gráficos > Ahorro e inversión) */
+/* Metas de ahorro por objetivo (Gráficos > Ahorro) */
 .meta-card{
   border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--surface-2);
 }
@@ -1424,7 +1416,7 @@ html.privacy .pv-eye-off{display:inline-block;}
 }
 html.privacy :is(.kpi-value,.entry-amt,.ss-value,.pivot td:not(:first-child),.pchart-vals,.hr-total,.usd-gasto,
   .month-group-head > span:last-child,.heatmap-cell,.chart-card svg,.chart-tooltip,.money-preview,.confirm-stats strong,
-  .inv-accounts,#view-inversion .inv-history td,[class*="-amt"],[class*="amount"]){filter:blur(7px);}
+  [class*="-amt"],[class*="amount"]){filter:blur(7px);}
 html.privacy :is(.money-input,#presupuestosOverlay input):not(:focus){filter:blur(6px);}
 html.privacy .chart-card svg{filter:blur(5px);}
 @media print{html.privacy *{filter:none !important;}}
@@ -1454,7 +1446,7 @@ html.privacy .chart-card svg{filter:blur(5px);}
     transition:transform .2s ease,opacity .2s ease;
   }
   .bottom-nav .nav-btn{min-height:54px;border-radius:18px;font-size:11.5px;}
-  .bottom-nav .nav-btn[data-tab="dolar"],.bottom-nav .nav-btn[data-tab="inversion"]{display:none;}
+  .bottom-nav .nav-btn[data-tab="dolar"]{display:none;}
   .bottom-nav .nav-btn.active{background:var(--surface-2);background:color-mix(in srgb,var(--accent,var(--ingreso)) 15%,transparent);color:var(--accent,var(--ingreso));}
   .bottom-nav .nav-more{display:flex;}
 
@@ -1518,7 +1510,7 @@ html.privacy .chart-card svg{filter:blur(5px);}
   .pivot[data-m]:not([data-m="all"]) th:first-child,.pivot[data-m]:not([data-m="all"]) td:first-child{min-width:0;width:44%;white-space:normal;}
   .pivot[data-m]:not([data-m="all"]) .cat-bar-wrap{width:48px;}
 
-  /* "Más": hoja con Dólar, Inversión y menú completo */
+  /* "Más": hoja con Dólar y menú completo */
   .more-backdrop{display:block;position:fixed;inset:0;z-index:28;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s ease;}
   .more-backdrop.open{opacity:1;pointer-events:auto;}
   .more-sheet{
@@ -1601,7 +1593,7 @@ html.privacy .chart-card svg{filter:blur(5px);}
 /* ===== Accesibilidad (contraste, foco, controles) =====
    Medido con WCAG 2.1: texto normal >= 4,5:1 y bordes de controles >= 3:1 sobre cada fondo de la app. */
 :root{--text-faint:#84909D;--line-ctl:#667381;}
-html.theme-light{--text-faint:#5F6674;--line-ctl:#7B8594;--ingreso:#087A59;--fijo:#8A5A00;--neg:#C1272A;--inversion:#B8345F;}
+html.theme-light{--text-faint:#5F6674;--line-ctl:#7B8594;--ingreso:#087A59;--fijo:#8A5A00;--neg:#C1272A;}
 /* En el tema claro los fondos de color son más oscuros: el texto encima pasa a blanco (más de 5:1) */
 html.theme-light .btn-accent-ingreso,html.theme-light .btn-accent-fijo,html.theme-light .btn-accent-dolar,html.theme-light .btn-danger,
 html.theme-light .btn.btn-danger,html.theme-light .share-badge,html.theme-light ::selection{color:#fff;}

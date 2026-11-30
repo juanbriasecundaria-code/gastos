@@ -126,7 +126,7 @@
   /* 3) Gráficos: texto alternativo, teclado y patrón para el color violeta */
   var pid=0;
   function chartsPass(){
-    document.querySelectorAll('#view-graficos svg[viewBox],#view-resumen svg[viewBox],#view-inversion svg[viewBox]').forEach(function(svg){
+    document.querySelectorAll('#view-graficos svg[viewBox],#view-resumen svg[viewBox]').forEach(function(svg){
       if(svg.classList.contains('icon') || svg.closest('button') || svg.getAttribute('data-a11y')) return;
       svg.setAttribute('data-a11y','1');
       var card=svg.closest('.chart-card,.form-card,section,.view');
@@ -157,7 +157,7 @@
     });
     /* elementos con tooltip: foco por teclado (un solo tab stop por gráfico) y nombre accesible */
     var seen=[];
-    document.querySelectorAll('#view-graficos [data-tip],#view-resumen [data-tip],#view-inversion [data-tip]').forEach(function(el){
+    document.querySelectorAll('#view-graficos [data-tip],#view-resumen [data-tip]').forEach(function(el){
       if(el.hasAttribute('data-a11y-tip')) return;
       el.setAttribute('data-a11y-tip','1');
       var g=el.closest('svg,table,.chart-card')||document.body;

@@ -27,12 +27,12 @@
   function openMore(){ sheet.classList.add('open'); back.classList.add('open'); moreBtn.setAttribute('aria-expanded','true'); syncMore(); }
   function syncMore(){
     var v=document.querySelector('.view.active'); var id=v?v.id.replace('view-',''):'';
-    var inMore=(id==='dolar'||id==='inversion');
+    var inMore=(id==='dolar');
     if(moreBtn) moreBtn.classList.toggle('active',inMore);
     if(sheet) sheet.querySelectorAll('[data-more-tab]').forEach(function(b){b.classList.toggle('active',b.dataset.moreTab===id);});
   }
   if(moreBtn && sheet && back){
-    [['Dólar','dolar'],['Inversión','inversion']].forEach(function(t){
+    [['Dólar','dolar']].forEach(function(t){
       var ic=document.querySelector('.bottom-nav .nav-btn[data-tab="'+t[1]+'"] .bn-icon svg');
       sheet.appendChild(mkItem(t[0],ic,function(){ closeMore(); var nb=document.querySelector('.bottom-nav .nav-btn[data-tab="'+t[1]+'"]'); if(nb) nb.click(); setTimeout(function(){syncMore();updTop();},0); },t[1]));
     });
