@@ -3687,10 +3687,13 @@ updateSnapshotButton();
 
 /* ===================== CHARTS ===================== */
 var CHART_COLORS = {
-  ingreso:'#4FD1A5', fijo:'#F0B43A', variable:'#B47EF5', dolar:'#5B9FED',
-  neg:'#F2696B', warn:'#FF8B5E', grid:'#2C333C', textDim:'#8B98A5', textFaint:'#5B6874'
+  ingreso:'#6EDCB0', fijo:'#E9B85C', variable:'#A98BF2', dolar:'#6FA8F5',
+  neg:'#F27B7B', warn:'#F59E6B', grid:'#2A2F35', textDim:'#A3AAB1', textFaint:'#8A929A'
 };
-var DONUT_PALETTE = ['#F0B43A','#B47EF5','#5B9FED','#4FD1A5','#F2679A','#FF8B5E','#8B98A5'];
+// Ancho lógico de los gráficos SVG: en celular se dibujan más angostos para que,
+// al escalarse a la pantalla, los textos de los ejes no queden diminutos.
+function chartW(){ return (window.innerWidth || 1024) < 640 ? 420 : 860; }
+var DONUT_PALETTE = ['#E9B85C','#A98BF2','#6FA8F5','#4FC79A','#EC7FA9','#F59E6B','#8A929A'];
 cargarUsdOficialCache();
 
 function niceCeil(v){
@@ -3719,7 +3722,7 @@ function buildBarChart(series, mode, opts){
   opts = opts || {};
   var axisFmt = opts.usd ? compactUsd : compactMoney;
   var tipFmt = opts.usd ? usd : money;
-  var W=860, H=300, padL=(opts.usd?70:58), padR=14, padT=14, padB=40;
+  var W=chartW(), H=300, padL=(opts.usd?70:58), padR=14, padT=14, padB=40;
   var innerW=W-padL-padR, innerH=H-padT-padB;
   var n=MESES.length;
   var maxVal;
@@ -3737,7 +3740,7 @@ function buildBarChart(series, mode, opts){
     var id = gradId(se.color);
     return '<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+
       '<stop offset="0%" stop-color="'+se.color+'"/>'+
-      '<stop offset="100%" stop-color="'+se.color+'" stop-opacity="0.72"/>'+
+      '<stop offset="100%" stop-color="'+se.color+'" stop-opacity="0.88"/>'+
     '</linearGradient>';
   }).join('');
   var ticks=4, gridLines='', yLabels='';
@@ -3830,7 +3833,7 @@ function buildDonutChart(catTotals, opts){
 function buildLineChart(data, opts){
   opts = opts || {};
   var tipFmt = opts.usd ? usd : money;
-  var W=860,H=260,padL=58,padR=14,padT=14,padB=40;
+  var W=chartW(),H=260,padL=58,padR=14,padT=14,padB=40;
   var innerW=W-padL-padR, innerH=H-padT-padB;
   var maxVal=Math.max.apply(null, data.concat([0]));
   var minVal=Math.min.apply(null, data.concat([0]));
@@ -3887,7 +3890,7 @@ function buildDolarRefChart(valores, fuentes){
   if(!known.length){
     return '<div class="empty-state compact">Todavía no registraste compras de dólares ni se pudo traer la cotización del dólar (necesitás conexión a internet al menos una vez).<button type="button" class="empty-link" data-goto-tab="dolar">Ir a Dólar</button></div>';
   }
-  var W=860,H=260,padL=58,padR=14,padT=14,padB=40;
+  var W=chartW(),H=260,padL=58,padR=14,padT=14,padB=40;
   var innerW=W-padL-padR, innerH=H-padT-padB;
   var maxVal=Math.max.apply(null, known), minVal=Math.min.apply(null, known);
   if(maxVal===minVal){ maxVal+=maxVal*0.1+1; minVal-=minVal*0.1; }
@@ -4039,7 +4042,7 @@ function buildSavingsRateChart(months, metaPct){
   var data = months.map(function(m){
     return m.totalIngresos>0 ? (m.restanteMes/m.totalIngresos*100) : null;
   });
-  var W=860,H=280,padL=50,padR=14,padT=14,padB=40;
+  var W=chartW(),H=280,padL=50,padR=14,padT=14,padB=40;
   var innerW=W-padL-padR, innerH=H-padT-padB;
   var known = data.filter(function(v){return v!==null;});
   var hasNeg = known.some(function(v){return v<0;});
@@ -4241,7 +4244,7 @@ function buildUsdOficialChart(gastosPesos, usdEquivArr){
   if(!known.length){
     return '<div class="empty-state">Todavía no se pudo traer la cotización histórica (necesitás conexión a internet al menos una vez).</div>';
   }
-  var W=860,H=260,padL=58,padR=64,padT=14,padB=40;
+  var W=chartW(),H=260,padL=58,padR=64,padT=14,padB=40;
   var innerW=W-padL-padR, innerH=H-padT-padB;
   var n=MESES.length;
   var maxPesos = Math.max.apply(null, gastosPesos.concat([1]));
@@ -4604,6 +4607,13 @@ function openAporteForm(){
   });
 })();
 
+var _chartNarrow = chartW() < 860;
+window.addEventListener('resize', function(){
+  var narrow = chartW() < 860;
+  if(narrow === _chartNarrow) return;
+  _chartNarrow = narrow;
+  if(document.body.getAttribute('data-tab') === 'graficos') renderGraficos();
+});
 function renderGraficos(){
   refreshChartThemeColors();
   try{ renderComparacionInteranual(); }catch(_e){}
