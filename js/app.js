@@ -6091,8 +6091,11 @@ renderGastos=function(){ fillFiltCat(); _renderGastosBase(); };
     // ocultarla a mano; si no, tapa la app para siempre.
     var splashLocal = document.getElementById('authLoading');
     if(splashLocal){
-      splashLocal.classList.add('fade-out');
-      setTimeout(function(){ splashLocal.style.display = 'none'; }, 350);
+      var _left = window.__introLeft ? window.__introLeft() : 0; // deja terminar la intro (si todavía corre)
+      setTimeout(function(){
+        splashLocal.classList.add('fade-out');
+        setTimeout(function(){ splashLocal.style.display = 'none'; }, 350);
+      }, _left);
     }
     startApp(null);
     return;
@@ -6136,6 +6139,7 @@ renderGastos=function(){ fillFiltCat(); _renderGastosBase(); };
   function hideSplash(cb){
     var elapsed = splashShownAt ? (Date.now() - splashShownAt) : SPLASH_MIN_MS;
     var wait = Math.max(0, SPLASH_MIN_MS - elapsed);
+    if(window.__introLeft) wait = window.__introLeft(); // la intro ya cubre el tiempo mínimo; no se suma espera
     setTimeout(function(){
       authLoading.classList.add('fade-out');
       setTimeout(function(){

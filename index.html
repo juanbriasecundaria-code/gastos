@@ -591,11 +591,26 @@
   </div>
 </div>
 
-<div class="auth-loading" id="authLoading">
-  <div class="splash-bars"><span></span><span></span><span></span></div>
-  <div class="splash-brand">MiBudget</div>
+<div class="auth-loading intro" id="authLoading" role="status" aria-label="Cargando MiBudget">
+  <div class="intro-stage" aria-hidden="true">
+    <div class="intro-bars"><span></span><span></span><span></span></div>
+    <div class="intro-logo"><span class="intro-mark"></span><span class="intro-word"><span>MiBudget</span></span></div>
+  </div>
   <div class="splash-msg" id="splashMsg">Conectando…</div>
 </div>
+<script>
+/* Intro de apertura (~1,2 s): corre mientras carga la app, no agrega espera.
+   Completa solo una vez por sesión; con "reducir movimiento" o al tocarla, se saltea. */
+(function(){
+  var el = document.getElementById('authLoading'), DUR = 1250, start = Date.now(), full = true;
+  try{ if(sessionStorage.getItem('mb_intro')) full = false; sessionStorage.setItem('mb_intro','1'); }catch(e){}
+  try{ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) full = false; }catch(e){}
+  if(!full){ el.classList.add('intro-static'); DUR = 0; }
+  window.__introLeft = function(){ return Math.max(0, DUR - (Date.now() - start)); };
+  el.addEventListener('click', function(){ DUR = 0; el.classList.add('intro-static'); });
+  setTimeout(function(){ el.classList.add('intro-slow'); }, 1800); // si tarda en cargar, recién ahí aparece el "Conectando…"
+})();
+</script>
 
 <div class="auth-gate" id="authGate">
   <div class="auth-box">
