@@ -23,7 +23,7 @@
     var sp=document.createElement('span'); sp.textContent=label; b.appendChild(sp);
     b.addEventListener('click',onClick); return b;
   }
-  function closeMore(){ if(!sheet) return; sheet.classList.remove('open'); back.classList.remove('open'); moreBtn.setAttribute('aria-expanded','false'); }
+  function closeMore(){ if(!sheet || !moreBtn || !back) return; sheet.classList.remove('open'); back.classList.remove('open'); moreBtn.setAttribute('aria-expanded','false'); }
   function openMore(){ sheet.classList.add('open'); back.classList.add('open'); moreBtn.setAttribute('aria-expanded','true'); syncMore(); }
   function syncMore(){
     var v=document.querySelector('.view.active'); var id=v?v.id.replace('view-',''):'';

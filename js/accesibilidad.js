@@ -136,9 +136,11 @@
       if(tips.length){ svg.setAttribute('role','group'); svg.setAttribute('aria-label',title+'. Usá las flechas para recorrer los '+tips.length+' datos.'); }
       else if(!svg.getAttribute('role')){ svg.setAttribute('role','img'); svg.setAttribute('aria-label',title); }
       /* patrón de rayas sobre lo violeta (variable), para no depender solo del color */
+      /* el violeta se lee del tema activo (antes estaba fijo en #B47EF5 y con la paleta nueva no se aplicaba) */
+      var vHex=(getComputedStyle(document.documentElement).getPropertyValue('--variable')||'#B47EF5').trim().replace('#','').toUpperCase();
       var vio=[].filter.call(svg.querySelectorAll('rect'),function(r){
         var f=(r.getAttribute('fill')||'').toUpperCase();
-        return !r.closest('defs') && !r.hasAttribute('data-a11y-clone') && (f==='#B47EF5' || f==='URL(#GBAR_B47EF5)' || f.indexOf('B47EF5')!==-1 && f.indexOf('URL')===0);
+        return !r.closest('defs') && !r.hasAttribute('data-a11y-clone') && (f==='#'+vHex || f.indexOf(vHex)!==-1 && f.indexOf('URL')===0);
       });
       if(vio.length){
         var ns='http://www.w3.org/2000/svg', id='a11yStripe'+(++pid);
