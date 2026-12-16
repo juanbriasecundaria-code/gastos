@@ -2392,3 +2392,25 @@ html.privacy .pr-title{filter:blur(7px);}
 .auth-loading.intro-static .intro-mark{animation:none !important;opacity:1;max-width:none;transform:none;}
 .auth-loading.intro-static .intro-mark{transform:rotate(45deg);}
 @media (prefers-reduced-motion:reduce){ .auth-loading.intro .intro-bars{display:none;} }
+
+/* ==========================================================================
+   BARRA LATERAL EN PANTALLAS DE PC BAJAS
+   Antes quedaba fija a la altura de la ventana y lo de abajo (Este mes,
+   cuenta, datos) se cortaba. Ahora tiene scroll propio y se compacta.
+   ========================================================================== */
+@media (min-width:861px){
+  .sidebar{
+    height:100vh;height:100dvh;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+    scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  }
+  .sidebar::-webkit-scrollbar{width:6px;}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
+  .sidebar::-webkit-scrollbar-track{background:transparent;}
+}
+@media (min-width:861px) and (max-height:860px){
+  .sidebar{padding-top:14px !important;padding-bottom:14px !important;}
+  .sidebar nav a,.sidebar nav button,.sidebar .nav-btn{min-height:34px !important;padding-top:6px !important;padding-bottom:6px !important;}
+  .side-footer{margin-top:12px !important;padding-top:10px !important;gap:4px !important;}
+  .side-footer .ghost-btn,.side-footer summary.ghost-btn{min-height:34px !important;padding-top:6px !important;padding-bottom:6px !important;}
+}
