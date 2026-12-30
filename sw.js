@@ -7,7 +7,7 @@
    grave: los archivos propios de la app se piden primero a la red, así que siempre se
    ve la última versión cuando hay conexión; la versión solo sirve para limpiar cachés viejas.
 */
-var CACHE_NAME = 'libro-gastos-24ae516934';
+var CACHE_NAME = 'libro-gastos-fea79e0346';
 
 var DATA_CACHE = 'libro-gastos-data'; // copia de los recordatorios para avisar con la app cerrada (no se borra al actualizar)
 
@@ -26,8 +26,12 @@ var APP_SHELL = [
   'js/pwa.js',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
+  'icons/favicon.ico',
+  'icons/favicon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-192.png',
+  'icons/icon-maskable-512.png',
   'splash/iphone-1125x2436.png',
   'splash/iphone-1170x2532.png',
   'splash/iphone-1179x2556.png',

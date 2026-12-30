@@ -2459,3 +2459,35 @@ html.theme-light .ci-mini.k-fijo{--kc:var(--fijo-ink);}
 .ic-name{display:flex;align-items:center;min-width:0;}
 .ic-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ic-name .presu-badge{margin-left:6px;flex:none;}
+
+/* ===================== LOGO: "M" DE BARRAS CON MONEDA =====================
+   Tres barras con los colores de la app (ingresos, fijos, variables) forman
+   una M; arriba cae una moneda. Se escala con font-size (1em = 20px → 46px). */
+.mb-mark{position:relative;display:inline-block;flex:none;width:2.3em;height:2.3em;font-size:8.5px;vertical-align:middle;--mb-ring:var(--bg);}
+.mb-mark i{position:absolute;bottom:0;width:.64em;border-radius:.22em;}
+.mb-mark i:nth-child(1){left:0;height:1.9em;background:var(--ingreso);}
+.mb-mark i:nth-child(2){left:.83em;height:1.25em;background:var(--fijo);}
+.mb-mark i:nth-child(3){left:1.66em;height:1.9em;background:var(--variable);}
+.mb-mark b{position:absolute;left:.78em;top:.05em;width:.74em;height:.74em;border-radius:50%;background:var(--fijo);}
+.mb-mark b::after{content:"";position:absolute;inset:.1em;border-radius:50%;border:max(1px,.055em) solid var(--mb-ring);}
+.brand .mb-mark{margin-right:2px;}
+.auth-box .brand .mb-mark{font-size:10px;--mb-ring:var(--surface);}
+
+/* Intro: una sola escena. Suben las barras, cae la moneda y aparece el nombre. */
+.intro-stage{width:auto;min-width:240px;}
+.intro-bars{display:none !important;}
+.intro-logo{opacity:1 !important;animation:none !important;gap:16px;}
+.intro-mark.mb-mark{font-size:20px;width:2.3em;height:2.3em;border-radius:0;background:none;box-shadow:none;transform:none;animation:none;}
+.intro-mark i{transform:scaleY(0);transform-origin:bottom;animation:introBar .42s cubic-bezier(.2,.9,.3,1.25) forwards;}
+.intro-mark i:nth-child(1){animation-delay:.04s;}
+.intro-mark i:nth-child(2){animation-delay:.14s;}
+.intro-mark i:nth-child(3){animation-delay:.24s;}
+.intro-mark b{opacity:0;transform:translateY(-1.6em);animation:introCoin .5s cubic-bezier(.3,1.6,.5,1) .46s forwards;}
+@keyframes introCoin{0%{opacity:0;transform:translateY(-1.6em);}40%{opacity:1;}100%{opacity:1;transform:none;}}
+.intro-word{animation-delay:.74s !important;}
+.intro-word span{animation-delay:.76s !important;}
+.auth-loading.intro-static .intro-mark i,.auth-loading.intro-static .intro-mark b{animation:none !important;opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){
+  .intro-mark i,.intro-mark b,.intro-word,.intro-word span{animation:none !important;opacity:1 !important;transform:none !important;max-width:none !important;}
+}
+.auth-loading.intro-static .intro-mark.mb-mark{transform:none !important;}
